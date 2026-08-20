@@ -205,25 +205,18 @@ tasks:
             ref: .APP_BUNDLE
 
   codesign:app:
-    summary: 使用 Developer ID 签名；没有证书时回退临时签名
+    summary: 使用 Developer ID + Hardened Runtime 签名；没有证书时拒绝打安装包
     internal: true
     vars:
       APP_BUNDLE: '{{.APP_BUNDLE | default (printf "%s.app" .APP_NAME)}}'
     cmds:
       - |
-        APP_PATH="{{.BIN_DIR}}/{{.APP_BUNDLE}}"
-        IDENTITY="${CODESIGN_IDENTITY:-}"
-        if [ -z "$IDENTITY" ]; then
-          IDENTITY="$(security find-identity -v -p codesigning | awk -F'"' '/Developer ID Application/ {print $2; exit}')"
+        ROOT="$(cd "{{.TASKFILE_DIR}}/../.." && pwd)"
+        APP_PATH="$ROOT/{{.BIN_DIR}}/{{.APP_BUNDLE}}"
+        if [ ! -d "$APP_PATH" ]; then
+          APP_PATH="{{.BIN_DIR}}/{{.APP_BUNDLE}}"
         fi
-        if [ -n "$IDENTITY" ]; then
-          echo "Signing with $IDENTITY"
-          codesign --force --sign "$IDENTITY" --timestamp "$APP_PATH/Contents/MacOS/{{.APP_NAME}}"
-          codesign --force --sign "$IDENTITY" --timestamp "$APP_PATH"
-        else
-          echo "No Developer ID identity found, using ad-hoc signature"
-          codesign --force --deep --sign - "$APP_PATH"
-        fi
+        bash "{{.TASKFILE_DIR}}/sign-and-notarize.sh" sign-app "$APP_PATH"
 
   codesign:adhoc:
     summary: 兼容旧任务名，转调 codesign:app
@@ -246,8 +239,19 @@ tasks:
       - mkdir -p "{{.STAGING_DIR}}"
       - cp -R "{{.BIN_DIR}}/{{.APP_BUNDLE}}" "{{.STAGING_DIR}}/{{.APP_NAME}}.app"
       - |
-        if [ -f "build/dmg-extras/提示损坏？点我.command" ]; then
-          cp "build/dmg-extras/提示损坏？点我.command" "{{.STAGING_DIR}}/提示损坏？点我.command"
+        EXTRA=""
+        for candidate in \
+          "build/dmg-extras/提示损坏？点我.command" \
+          "{{.TASKFILE_DIR}}/../dmg-extras/提示损坏？点我.command" \
+          "{{.TASKFILE_DIR}}/../../build/dmg-extras/提示损坏？点我.command"
+        do
+          if [ -f "$candidate" ]; then
+            EXTRA="$candidate"
+            break
+          fi
+        done
+        if [ -n "$EXTRA" ]; then
+          cp "$EXTRA" "{{.STAGING_DIR}}/提示损坏？点我.command"
           chmod +x "{{.STAGING_DIR}}/提示损坏？点我.command"
         fi
       - |
@@ -258,13 +262,13 @@ tasks:
           hdiutil create -volname "{{.APP_NAME}}" -srcfolder "{{.STAGING_DIR}}" -ov -format UDZO "{{.BIN_DIR}}/{{.DMG_NAME}}"
         fi
       - |
-        IDENTITY="${CODESIGN_IDENTITY:-}"
-        if [ -z "$IDENTITY" ]; then
-          IDENTITY="$(security find-identity -v -p codesigning | awk -F'"' '/Developer ID Application/ {print $2; exit}')"
+        ROOT="$(cd "{{.TASKFILE_DIR}}/../.." && pwd)"
+        DMG_PATH="$ROOT/{{.BIN_DIR}}/{{.DMG_NAME}}"
+        if [ ! -f "$DMG_PATH" ]; then
+          DMG_PATH="{{.BIN_DIR}}/{{.DMG_NAME}}"
         fi
-        if [ -n "$IDENTITY" ] && [ -f "{{.BIN_DIR}}/{{.DMG_NAME}}" ]; then
-          codesign --force --sign "$IDENTITY" --timestamp "{{.BIN_DIR}}/{{.DMG_NAME}}" || true
-        fi
+        bash "{{.TASKFILE_DIR}}/sign-and-notarize.sh" sign-dmg "$DMG_PATH"
+        bash "{{.TASKFILE_DIR}}/sign-and-notarize.sh" notarize-dmg "$DMG_PATH"
       - rm -rf "{{.STAGING_DIR}}"
 
   create:archive:

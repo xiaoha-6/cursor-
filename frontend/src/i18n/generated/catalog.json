@@ -335,6 +335,18 @@
         }
       ]
     },
+    "2379e07d24555a23": {
+      "source": "已更新「{0}」模型配置",
+      "kind": "template",
+      "placeholders": 1,
+      "refs": [
+        {
+          "file": "src/views/Home.vue",
+          "line": 136,
+          "column": 21
+        }
+      ]
+    },
     "24343a2096988d42": {
       "source": "打开失败",
       "kind": "text",
@@ -347,12 +359,12 @@
         },
         {
           "file": "src/views/Home.vue",
-          "line": 118,
+          "line": 120,
           "column": 21
         },
         {
           "file": "src/views/Home.vue",
-          "line": 126,
+          "line": 128,
           "column": 21
         }
       ]
@@ -1122,12 +1134,12 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 101,
+          "line": 103,
           "column": 21
         },
         {
           "file": "src/views/Home.vue",
-          "line": 111,
+          "line": 113,
           "column": 19
         }
       ]
@@ -1340,12 +1352,12 @@
         },
         {
           "file": "src/views/Home.vue",
-          "line": 84,
+          "line": 86,
           "column": 34
         },
         {
           "file": "src/views/Home.vue",
-          "line": 84,
+          "line": 86,
           "column": 52
         },
         {
@@ -1572,7 +1584,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 91,
+          "line": 93,
           "column": 21
         }
       ]
@@ -1649,7 +1661,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 108,
+          "line": 110,
           "column": 13
         }
       ]
@@ -1789,7 +1801,7 @@
         },
         {
           "file": "src/views/Home.vue",
-          "line": 187,
+          "line": 200,
           "column": 68
         }
       ]
@@ -2017,6 +2029,18 @@
           "file": "src/components/ModelEditor.vue",
           "line": 486,
           "column": 21
+        }
+      ]
+    },
+    "9cc732816bd3f181": {
+      "source": "小哈AI",
+      "kind": "text",
+      "placeholders": 0,
+      "refs": [
+        {
+          "file": "src/views/Home.vue",
+          "line": 134,
+          "column": 46
         }
       ]
     },
@@ -2269,7 +2293,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 183,
+          "line": 196,
           "column": 47
         }
       ]
@@ -2601,7 +2625,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 186,
+          "line": 199,
           "column": 63
         }
       ]
@@ -2917,6 +2941,18 @@
         }
       ]
     },
+    "da5aac3fb9453561": {
+      "source": "已导入「{0}」模型配置",
+      "kind": "template",
+      "placeholders": 1,
+      "refs": [
+        {
+          "file": "src/views/Home.vue",
+          "line": 136,
+          "column": 42
+        }
+      ]
+    },
     "daede9881787abe7": {
       "source": "备注",
       "kind": "text",
@@ -3035,7 +3071,7 @@
         },
         {
           "file": "src/views/Home.vue",
-          "line": 182,
+          "line": 195,
           "column": 56
         }
       ]

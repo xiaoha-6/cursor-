@@ -185,7 +185,7 @@ func findMatchingAdapter(adapters []serverconfig.ModelAdapterConfig, incoming se
 	incomingKey := strings.TrimSpace(incoming.APIKey)
 
 	for index, item := range adapters {
-		if strings.TrimSpace(item.DisplayName) == incomingName && strings.ToLower(strings.TrimSpace(item.Type)) == incomingType {
+		if strings.TrimSpace(item.DisplayName) == incomingName && incomingName != "" {
 			return index
 		}
 	}

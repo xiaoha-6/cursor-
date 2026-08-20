@@ -114,15 +114,15 @@ func TestApplyImportUpsertsByNameAndType(t *testing.T) {
 func TestApplyImportAddsAnthropicBesideOpenAI(t *testing.T) {
 	existing := serverconfig.DefaultConfig()
 	existing.ModelAdapters = []serverconfig.ModelAdapterConfig{{
-		DisplayName:    "小哈AI",
+		DisplayName:    "小哈AI · Plus 号池",
 		Type:           "openai",
 		BaseURL:        "https://api.xiaohaweb.com/v1",
-		APIKey:         "sk-test",
+		APIKey:         "sk-gpt",
 		TooltipData:    "GPT",
 		ModelID:        "gpt-5.5",
 		OpenAIEndpoint: "/v1/chat/completions",
 	}}
-	payload, err := Parse("xiaohacursor://v1/import?name=小哈AI&endpoint=https://api.xiaohaweb.com&apiKey=sk-test&type=anthropic&model=claude-sonnet-4&tooltip=Claude")
+	payload, err := Parse("xiaohacursor://v1/import?name=小哈AI · Claude&endpoint=https://api.xiaohaweb.com&apiKey=sk-claude&type=anthropic&model=claude-sonnet-4-6&tooltip=Claude")
 	if err != nil {
 		t.Fatalf("Parse() error = %v", err)
 	}
@@ -135,6 +135,43 @@ func TestApplyImportAddsAnthropicBesideOpenAI(t *testing.T) {
 	}
 	if len(next.ModelAdapters) != 2 {
 		t.Fatalf("len(adapters) = %d, want 2", len(next.ModelAdapters))
+	}
+}
+
+func TestApplyImportConvertsSameNameAnthropicToOpenAI(t *testing.T) {
+	existing := serverconfig.DefaultConfig()
+	existing.ModelAdapters = []serverconfig.ModelAdapterConfig{{
+		DisplayName:             "小哈 AI · Claude 真实官方 CC Max 号池中转",
+		Type:                    "anthropic",
+		BaseURL:                 "https://api.xiaohaweb.com",
+		APIKey:                  "sk-claude",
+		TooltipData:             "Claude",
+		ModelID:                 "claude-sonnet-4",
+		AnthropicThinkingEffort: "xhigh",
+	}}
+	payload, err := Parse("xiaohacursor://v1/import?name=小哈 AI · Claude 真实官方 CC Max 号池中转&endpoint=https://api.xiaohaweb.com/v1&apiKey=sk-claude&type=openai&model=claude-sonnet-4-6&tooltip=Claude&openAIEndpoint=/v1/chat/completions")
+	if err != nil {
+		t.Fatalf("Parse() error = %v", err)
+	}
+	next, updated, err := ApplyImport(existing, payload)
+	if err != nil {
+		t.Fatalf("ApplyImport() error = %v", err)
+	}
+	if !updated {
+		t.Fatal("expected existing Claude adapter to be updated")
+	}
+	if len(next.ModelAdapters) != 1 {
+		t.Fatalf("len(adapters) = %d, want 1", len(next.ModelAdapters))
+	}
+	got := next.ModelAdapters[0]
+	if got.Type != "openai" {
+		t.Fatalf("Type = %q", got.Type)
+	}
+	if got.ModelID != "claude-sonnet-4-6" {
+		t.Fatalf("ModelID = %q", got.ModelID)
+	}
+	if got.OpenAIEndpoint != "/v1/chat/completions" {
+		t.Fatalf("OpenAIEndpoint = %q", got.OpenAIEndpoint)
 	}
 }
 
