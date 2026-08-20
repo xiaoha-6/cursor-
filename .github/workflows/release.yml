@@ -1,0 +1,165 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GO_VERSION: "1.25.0"
+  NODE_VERSION: "22"
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - id: ver
+        run: echo "version=$(go run ./scripts/release version -config ./build/config.yml)" >> "$GITHUB_OUTPUT"
+
+  macos:
+    needs: version
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+      - name: Install build tools
+        run: |
+          brew install protobuf
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+          go install github.com/go-task/task/v3/cmd/task@latest
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-alpha.74
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11
+          go install connectrpc.com/connect/cmd/protoc-gen-connect-go@v1.19.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Placeholder frontend dist for Go embed
+        run: |
+          mkdir -p frontend/dist
+          printf '%s\n' '<!doctype html><title>placeholder</title>' > frontend/dist/index.html
+      - name: Build macOS DMGs
+        run: |
+          task build:darwin:arm64
+          task build:darwin:amd64
+      - name: Rename artifacts
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir -p dist-upload
+          cp "bin/macos-arm64.dmg" "dist-upload/xiaoha-cursor-${VERSION}-macos-arm64.dmg"
+          cp "bin/macos-intel.dmg" "dist-upload/xiaoha-cursor-${VERSION}-macos-intel.dmg"
+          ls -lh dist-upload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-packages
+          path: dist-upload/*.dmg
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: yarn
+          cache-dependency-path: frontend/yarn.lock
+      - name: Install NSIS and build tools
+        shell: bash
+        run: |
+          choco install nsis -y
+          echo "/c/Program Files (x86)/NSIS" >> "$GITHUB_PATH"
+          corepack enable
+          corepack prepare yarn@1.22.22 --activate
+          go install github.com/go-task/task/v3/cmd/task@latest
+          go install github.com/wailsapp/wails/v3/cmd/wails3@v3.0.0-alpha.74
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11
+          go install connectrpc.com/connect/cmd/protoc-gen-connect-go@v1.19.1
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - uses: arduino/setup-protoc@v3
+        with:
+          version: "29.3"
+          repo-token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Placeholder frontend dist for Go embed
+        shell: bash
+        run: |
+          mkdir -p frontend/dist
+          printf '%s\n' '<!doctype html><title>placeholder</title>' > frontend/dist/index.html
+      - name: Build Windows installer
+        shell: bash
+        run: task build:windows:setup:amd64
+      - name: Package zip and rename
+        shell: bash
+        env:
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          mkdir -p dist-upload
+          SETUP=$(ls bin/*-amd64-installer.exe | head -n 1)
+          test -n "$SETUP"
+          cp "$SETUP" "dist-upload/xiaoha-cursor-${VERSION}-windows-amd64-setup.exe"
+          EXE=$(ls bin/*.exe | grep -v installer | grep -v uninstall | head -n 1 || true)
+          if [ -z "$EXE" ]; then
+            EXE="bin/Cursor助手.exe"
+          fi
+          if [ -f "$EXE" ]; then
+            mkdir -p bin/.zip-amd64
+            cp "$EXE" "bin/.zip-amd64/Cursor助手.exe"
+            (cd bin/.zip-amd64 && powershell.exe -NoProfile -Command "Compress-Archive -Path '.' -DestinationPath '../xiaoha-cursor-${VERSION}-windows-amd64.zip' -Force")
+            mv "bin/xiaoha-cursor-${VERSION}-windows-amd64.zip" dist-upload/ || true
+          fi
+          ls -lh dist-upload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          path: dist-upload/*
+          if-no-files-found: error
+
+  release:
+    needs: [version, macos, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Flatten artifacts
+        run: |
+          mkdir -p upload
+          find artifacts -type f -print -exec cp {} upload/ \;
+          ls -lh upload
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ needs.version.outputs.version }}
+        run: |
+          TAG="v${VERSION}"
+          NOTES="$(sed -n '/^# /,$p' release-notes.md | head -n 80)"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" upload/* --clobber
+          else
+            gh release create "$TAG" upload/* --title "$TAG" --notes "$NOTES"
+          fi
