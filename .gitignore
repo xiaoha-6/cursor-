@@ -9,6 +9,7 @@ frontend/bindings
 dist
 node_modules
 .DS_Store
+dist-upload
 cursor-server.tar
 server-node/cursor.tar
 server-go/cursor.tar

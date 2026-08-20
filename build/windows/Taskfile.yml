@@ -3,6 +3,10 @@ version: "3"
 includes:
   common: ../Taskfile.yml
 
+vars:
+  ROOT_DIR:
+    sh: 'cd "{{.TASKFILE_DIR}}/../.." && pwd'
+
 tasks:
   build:
     summary: 构建 Windows 程序
@@ -81,6 +85,8 @@ tasks:
         vars:
           SCAN:
             ref: .SCAN
+          ARCH:
+            ref: .ARCH
     cmds:
       - wails3 generate webview2bootstrapper -dir "{{.ROOT_DIR}}/build/windows/nsis"
       - |

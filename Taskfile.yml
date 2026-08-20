@@ -81,7 +81,7 @@ tasks:
           SCAN: '{{.SCAN}}'
 
   build:darwin:amd64:
-    internal: true
+    summary: 构建 macOS Intel DMG
     cmds:
       - task: darwin:package:dmg
         vars:
