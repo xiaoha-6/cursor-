@@ -82,6 +82,18 @@
         }
       ]
     },
+    "0799f9b54d4c5def": {
+      "source": "小哈 AI",
+      "kind": "text",
+      "placeholders": 0,
+      "refs": [
+        {
+          "file": "src/views/Home.vue",
+          "line": 28,
+          "column": 12
+        }
+      ]
+    },
     "092b520558eff5f2": {
       "source": "未测试",
       "kind": "text",
@@ -144,6 +156,18 @@
           "file": "src/views/Config.vue",
           "line": 51,
           "column": 1
+        }
+      ]
+    },
+    "0f2dff8bb9b3b1a0": {
+      "source": "GitHub 下载",
+      "kind": "text",
+      "placeholders": 0,
+      "refs": [
+        {
+          "file": "src/views/Home.vue",
+          "line": 34,
+          "column": 12
         }
       ]
     },
@@ -342,7 +366,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 136,
+          "line": 123,
           "column": 21
         }
       ]
@@ -359,12 +383,12 @@
         },
         {
           "file": "src/views/Home.vue",
-          "line": 120,
+          "line": 107,
           "column": 21
         },
         {
           "file": "src/views/Home.vue",
-          "line": 128,
+          "line": 115,
           "column": 21
         }
       ]
@@ -471,6 +495,18 @@
           "file": "src/state/appState.js",
           "line": 1054,
           "column": 12
+        }
+      ]
+    },
+    "2d1e901e7d2b9edd": {
+      "source": "打开 GitHub 失败",
+      "kind": "text",
+      "placeholders": 0,
+      "refs": [
+        {
+          "file": "src/layouts/MainLayout.vue",
+          "line": 96,
+          "column": 21
         }
       ]
     },
@@ -1134,12 +1170,12 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 103,
+          "line": 90,
           "column": 21
         },
         {
           "file": "src/views/Home.vue",
-          "line": 113,
+          "line": 100,
           "column": 19
         }
       ]
@@ -1291,6 +1327,18 @@
         }
       ]
     },
+    "69d0902e477c5fe9": {
+      "source": "QQ 交流群",
+      "kind": "text",
+      "placeholders": 0,
+      "refs": [
+        {
+          "file": "src/views/Home.vue",
+          "line": 40,
+          "column": 12
+        }
+      ]
+    },
     "6a7b96f399e58138": {
       "source": "例如：sk-xxxxxx",
       "kind": "text",
@@ -1352,12 +1400,12 @@
         },
         {
           "file": "src/views/Home.vue",
-          "line": 86,
+          "line": 61,
           "column": 34
         },
         {
           "file": "src/views/Home.vue",
-          "line": 86,
+          "line": 61,
           "column": 52
         },
         {
@@ -1584,7 +1632,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 93,
+          "line": 80,
           "column": 21
         }
       ]
@@ -1661,7 +1709,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 110,
+          "line": 97,
           "column": 13
         }
       ]
@@ -1801,7 +1849,7 @@
         },
         {
           "file": "src/views/Home.vue",
-          "line": 200,
+          "line": 182,
           "column": 68
         }
       ]
@@ -2039,7 +2087,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 134,
+          "line": 121,
           "column": 46
         }
       ]
@@ -2274,6 +2322,18 @@
         }
       ]
     },
+    "aaa75b6bd3929c02": {
+      "source": "xiaohaweb.com · 打开控制台",
+      "kind": "text",
+      "placeholders": 0,
+      "refs": [
+        {
+          "file": "src/views/Home.vue",
+          "line": 29,
+          "column": 15
+        }
+      ]
+    },
     "ac217e4d1ca410f1": {
       "source": "发现新版本",
       "kind": "text",
@@ -2293,7 +2353,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 196,
+          "line": 178,
           "column": 47
         }
       ]
@@ -2625,7 +2685,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 199,
+          "line": 181,
           "column": 63
         }
       ]
@@ -2948,7 +3008,7 @@
       "refs": [
         {
           "file": "src/views/Home.vue",
-          "line": 136,
+          "line": 123,
           "column": 42
         }
       ]
@@ -2979,6 +3039,18 @@
           "file": "src/state/appState.js",
           "line": 433,
           "column": 14
+        }
+      ]
+    },
+    "dc550c6dd419b1de": {
+      "source": "打开中转站失败",
+      "kind": "text",
+      "placeholders": 0,
+      "refs": [
+        {
+          "file": "src/views/Home.vue",
+          "line": 73,
+          "column": 21
         }
       ]
     },
@@ -3071,7 +3143,7 @@
         },
         {
           "file": "src/views/Home.vue",
-          "line": 195,
+          "line": 177,
           "column": 56
         }
       ]
@@ -3320,18 +3392,6 @@
         {
           "file": "src/components/ModelEditor.vue",
           "line": 583,
-          "column": 21
-        }
-      ]
-    },
-    "f526ab6eff33039a": {
-      "source": "打开作者地址失败",
-      "kind": "text",
-      "placeholders": 0,
-      "refs": [
-        {
-          "file": "src/layouts/MainLayout.vue",
-          "line": 96,
           "column": 21
         }
       ]

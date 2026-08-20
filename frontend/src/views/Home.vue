@@ -4,7 +4,7 @@ import Card from "@/components/ui/Card.vue";
 import HomeMetricsCard from "@/components/HomeMetricsCard.vue";
 import CursorAccountCard from "@/components/CursorAccountCard.vue";
 import { useMessage } from "@/composables/useMessage";
-import { getAdRuntime } from "@/services/clientApi";
+import { openAdExternalURL } from "@/services/clientApi";
 import {
   appState,
   appViewState,
@@ -16,16 +16,32 @@ import {
   toggleService,
 } from "@/state/appState";
 import { Events } from "@wailsio/runtime";
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { onBeforeUnmount, onMounted } from "vue";
 
-const AD_UPDATED_EVENT = "ad:updated";
-const OPEN_AD_EVENT = "cursor:open-ad";
 const DEEPLINK_IMPORTED_EVENT = "deeplink:imported";
 const message = useMessage();
-
-const adRuntime = ref(null);
-let unsubscribeAdUpdated = null;
 let unsubscribeDeeplinkImported = null;
+
+const homeAds = [
+  {
+    id: "xiaoha-console",
+    title: "小哈 AI",
+    subtitle: "xiaohaweb.com · 打开控制台",
+    url: "https://xiaohaweb.com",
+  },
+  {
+    id: "xiaoha-github",
+    title: "GitHub 下载",
+    subtitle: "github.com/xiaoha-6/cursor-",
+    url: "https://github.com/xiaoha-6/cursor-/releases",
+  },
+  {
+    id: "xiaoha-qq",
+    title: "QQ 交流群",
+    subtitle: "863407368",
+    url: "https://qm.qq.com/cgi-bin/qm/qr?jump_from=webapi&group_code=863407368",
+  },
+];
 
 function asString(value) {
   if (typeof value === "string") {
@@ -41,50 +57,21 @@ function asBoolean(value) {
   return value === true || value === "true" || value === 1 || value === "1";
 }
 
-const homeAds = computed(() => {
-  const runtime = adRuntime.value && typeof adRuntime.value === "object" ? adRuntime.value : {};
-  const slots = Array.isArray(runtime.slots) && runtime.slots.length > 0 ? runtime.slots : [runtime];
-  return slots
-    .map((slot, index) => {
-      const item = slot && typeof slot === "object" ? slot : {};
-      const home = item.home && typeof item.home === "object" ? item.home : {};
-      const title = asString(home.title);
-      if (
-        !title ||
-        !asBoolean(item.available) ||
-        !asBoolean(item.enabled) ||
-        !asString(item.packageHash)
-      ) {
-        return null;
-      }
-      return {
-        id: asString(item.id) || String(index + 1),
-        title,
-        subtitle: asString(home.subtitle),
-      };
-    })
-    .filter(Boolean);
-});
-
-async function syncAdRuntimeQuietly() {
-  try {
-    adRuntime.value = await getAdRuntime();
-  } catch (_error) {
-    adRuntime.value = null;
-  }
-}
-
-function handleAdUpdated() {
-  void syncAdRuntimeQuietly();
-}
-
-function handleOpenHomeAd(slotId) {
-  window.dispatchEvent(new CustomEvent(OPEN_AD_EVENT, { detail: { slotId: asString(slotId) } }));
-}
-
 function showActionError(title, error) {
   const detail = String(error || "服务错误").trim() || "服务错误";
   message(`${title}：${detail}`);
+}
+
+async function handleOpenHomeAd(slotId) {
+  const ad = homeAds.find((item) => item.id === asString(slotId));
+  if (!ad?.url) {
+    return;
+  }
+  try {
+    await openAdExternalURL(ad.url);
+  } catch (error) {
+    showActionError("打开中转站失败", error);
+  }
 }
 
 async function handleToggleService() {
@@ -137,15 +124,10 @@ function handleDeeplinkImported(event) {
 }
 
 onMounted(() => {
-  unsubscribeAdUpdated = Events.On(AD_UPDATED_EVENT, handleAdUpdated);
   unsubscribeDeeplinkImported = Events.On(DEEPLINK_IMPORTED_EVENT, handleDeeplinkImported);
-  void syncAdRuntimeQuietly();
 });
 
 onBeforeUnmount(() => {
-  if (unsubscribeAdUpdated) {
-    unsubscribeAdUpdated();
-  }
   if (unsubscribeDeeplinkImported) {
     unsubscribeDeeplinkImported();
   }

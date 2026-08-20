@@ -19,9 +19,9 @@ const showIcon = computed(() => route.meta.showIcon !== false);
 const title = computed(() => route.meta.title ?? "Cursor助手｜永久免费｜自定义API");
 const directlyClose = computed(() => route.meta.directlyClose === true);
 const showFooter = computed(() => route.path === "/");
-const AUTHOR_REPOSITORY_URL = "https://github.com/leookun/cursor-byok";
-const AUTHOR_LABEL = "@leookun";
-const usageDocsURL = "https://docs.leokun.cn";
+const AUTHOR_REPOSITORY_URL = "https://github.com/xiaoha-6/cursor-";
+const AUTHOR_LABEL = "@xiaoha-6";
+const usageDocsURL = "https://xiaohaweb.com/docs";
 let proxyStateTimer = null;
 const proxyStatePollIntervalMs = 10000;
 const netProxyEndpoint = computed(
@@ -93,7 +93,7 @@ async function handleOpenAuthorHome() {
   try {
     await Browser.OpenURL(AUTHOR_REPOSITORY_URL);
   } catch (error) {
-    showActionError("打开作者地址失败", error);
+    showActionError("打开 GitHub 失败", error);
   }
 }
 

@@ -1,6 +1,5 @@
-# 0.1.1
+# 0.1.2
 
-- 网页一键导入按显示名更新同名渠道，Claude 分组可正确写成 OpenAI 兼容配置
-- macOS 安装包使用 Developer ID + Hardened Runtime 签名
-- 文档写明：必须使用小哈 Cursor 助手；官方 Cursor 不支持一键导入
+- 首页中转站改为小哈 AI 控制台，底部 GitHub 改为 xiaoha-6/cursor-
+- 群号广告只保留 QQ 群 863407368
 - 下载页：https://github.com/xiaoha-6/cursor-/releases

@@ -2,13 +2,13 @@ package bridge
 
 import "github.com/pkg/browser"
 
-const footerAuthorHomeURL = "https://space.bilibili.com/311706663/upload/video"
+const footerAuthorHomeURL = "https://github.com/xiaoha-6/cursor-"
 
 var footerAuthorInfo = FooterAuthorInfo{
-	ButtonText:        "作者 leookun",
-	DialogTitle:       "作者寄语",
-	DialogContent:     "本软件是纯免费软件，如果你被收费，那大概率就是被骗了。\n欢迎点击访问作者主页 https://space.bilibili.com/311706663/upload/video\n查看更多更新动态、使用分享和后续内容。",
-	DialogConfirmText: "访问主页",
+	ButtonText:        "GitHub xiaoha-6",
+	DialogTitle:       "小哈 Cursor 助手",
+	DialogContent:     "请从 GitHub 下载小哈 Cursor 助手。官方 Cursor 不支持网页一键导入。\n下载页：https://github.com/xiaoha-6/cursor-/releases",
+	DialogConfirmText: "打开 GitHub",
 	DialogCancelText:  "关闭",
 }
 
